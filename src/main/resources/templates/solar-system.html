@@ -1,0 +1,198 @@
+<!-- 前端代码 - Thymeleaf模板 -->
+<!-- 文件: src/main/resources/templates/solar-system.html -->
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>太阳系运行图</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: Arial, sans-serif;
+        }
+        
+        .container {
+            position: relative;
+            width: 800px;
+            height: 800px;
+        }
+        
+        .sun {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #ffd700, #ff8c00, #ff4500);
+            border-radius: 50%;
+            box-shadow: 0 0 50px #ff4500, 0 0 100px #ff8c00;
+            z-index: 10;
+        }
+        
+        .orbit {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .planet {
+            position: absolute;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .controls {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+        }
+        
+        button {
+            background: #444;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            margin: 2px;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+        
+        button:hover {
+            background: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sun"></div>
+        
+        <!-- 水星轨道 -->
+        <div class="orbit" id="mercury-orbit" style="width: 140px; height: 140px;"></div>
+        <div class="planet" id="mercury" style="width: 10px; height: 10px; background: #a9a9a9;"></div>
+        
+        <!-- 金星轨道 -->
+        <div class="orbit" id="venus-orbit" style="width: 180px; height: 180px;"></div>
+        <div class="planet" id="venus" style="width: 15px; height: 15px; background: #e39e1c;"></div>
+        
+        <!-- 地球轨道 -->
+        <div class="orbit" id="earth-orbit" style="width: 240px; height: 240px;"></div>
+        <div class="planet" id="earth" style="width: 16px; height: 16px; background: #1e90ff;"></div>
+        
+        <!-- 火星轨道 -->
+        <div class="orbit" id="mars-orbit" style="width: 300px; height: 300px;"></div>
+        <div class="planet" id="mars" style="width: 12px; height: 12px; background: #ff4500;"></div>
+        
+        <!-- 木星轨道 -->
+        <div class="orbit" id="jupiter-orbit" style="width: 400px; height: 400px;"></div>
+        <div class="planet" id="jupiter" style="width: 30px; height: 30px; background: #d8ca9d;"></div>
+        
+        <!-- 土星轨道 -->
+        <div class="orbit" id="saturn-orbit" style="width: 500px; height: 500px;"></div>
+        <div class="planet" id="saturn" style="width: 26px; height: 26px; background: #f0e68c;">
+            <div style="position: absolute; width: 40px; height: 8px; background: rgba(210, 180, 140, 0.6); top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(20deg); border-radius: 50%;"></div>
+        </div>
+        
+        <!-- 天王星轨道 -->
+        <div class="orbit" id="uranus-orbit" style="width: 600px; height: 600px;"></div>
+        <div class="planet" id="uranus" style="width: 20px; height: 20px; background: #afeeee;"></div>
+        
+        <!-- 海王星轨道 -->
+        <div class="orbit" id="neptune-orbit" style="width: 700px; height: 700px;"></div>
+        <div class="planet" id="neptune" style="width: 19px; height: 19px; background: #191970;"></div>
+        
+        <div class="controls">
+            <h3>太阳系运行图</h3>
+            <button onclick="toggleAnimation()">暂停/继续</button>
+            <button onclick="speedUp()">加速</button>
+            <button onclick="slowDown()">减速</button>
+        </div>
+    </div>
+
+    <script>
+        // 行星数据
+        const planets = [
+            { id: 'mercury', orbit: 70, speed: 4.15, angle: 0 },
+            { id: 'venus', orbit: 90, speed: 1.62, angle: 0 },
+            { id: 'earth', orbit: 120, speed: 1, angle: 0 },
+            { id: 'mars', orbit: 150, speed: 0.53, angle: 0 },
+            { id: 'jupiter', orbit: 200, speed: 0.084, angle: 0 },
+            { id: 'saturn', orbit: 250, speed: 0.034, angle: 0 },
+            { id: 'uranus', orbit: 300, speed: 0.012, angle: 0 },
+            { id: 'neptune', orbit: 350, speed: 0.006, angle: 0 }
+        ];
+
+        let animationRunning = true;
+        let speedFactor = 1;
+
+        function updatePlanetPositions() {
+            if (!animationRunning) return;
+
+            planets.forEach(planet => {
+                planet.angle += planet.speed * speedFactor * 0.01;
+
+                const x = 400 + Math.cos(planet.angle) * planet.orbit;
+                const y = 400 + Math.sin(planet.angle) * planet.orbit;
+
+                const planetElement = document.getElementById(planet.id);
+                planetElement.style.left = `${x}px`;
+                planetElement.style.top = `${y}px`;
+            });
+
+            requestAnimationFrame(updatePlanetPositions);
+        }
+
+        function toggleAnimation() {
+            animationRunning = !animationRunning;
+            if (animationRunning) {
+                updatePlanetPositions();
+            }
+        }
+
+        function speedUp() {
+            speedFactor *= 1.5;
+        }
+
+        function slowDown() {
+            speedFactor /= 1.5;
+        }
+
+        // 初始化行星位置
+        planets.forEach(planet => {
+            const x = 400 + Math.cos(planet.angle) * planet.orbit;
+            const y = 400 + Math.sin(planet.angle) * planet.orbit;
+
+            const planetElement = document.getElementById(planet.id);
+            planetElement.style.left = `${x}px`;
+            planetElement.style.top = `${y}px`;
+        });
+
+        // 开始动画循环
+        updatePlanetPositions();
+
+        // 添加鼠标悬停显示信息
+        planets.forEach(planet => {
+            const planetElement = document.getElementById(planet.id);
+            let planetName = planet.id.charAt(0).toUpperCase() + planet.id.slice(1);
+            
+            planetElement.title = planetName;
+        });
+    </script>
+</body>
+</html>
